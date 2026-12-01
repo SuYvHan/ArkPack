@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 #include "lzp/crc32.hpp"
 
@@ -251,7 +252,7 @@ bool AppendSfxFooter(const std::filesystem::path& templateExe,
     return false;
   }
 
-  std::array<char, 1u << 20> buffer{};
+  std::vector<char> buffer(1u << 20);
   while (input) {
     input.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
     const auto count = input.gcount();
