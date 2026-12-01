@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "arkpack",
+  "version": "0.1.0",
+  "description": "ArkPack - sharded, erasure-coded archiver",
+  "dependencies": [
+    "zstd"
+  ]
+}

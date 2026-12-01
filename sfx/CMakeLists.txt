@@ -1,0 +1,7 @@
+add_executable(arkpack_sfx main.cpp)
+target_link_libraries(arkpack_sfx PRIVATE arkpack_core)
+arkpack_apply_common_options(arkpack_sfx)
+
+add_executable(arkpack_make_sfx make_sfx_main.cpp)
+target_link_libraries(arkpack_make_sfx PRIVATE arkpack_core)
+arkpack_apply_common_options(arkpack_make_sfx)

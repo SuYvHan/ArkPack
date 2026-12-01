@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="ArkPack.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:ArkPack"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+            <StackPanel Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch">
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="ArkPack 分片压缩工具" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="压缩后按纠错码切分为分片，丢失部分分片仍可完整恢复。"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <InfoBar x:Name="StatusInfoBar" IsOpen="False" IsClosable="True"
+                         Severity="Informational" />
+
+                <Grid ColumnSpacing="12" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="原始文件" VerticalAlignment="Center" />
+                    <Button x:Name="SourceBrowseButton" Grid.Column="1"
+                            Content="选择文件…" Click="OnBrowseSource" />
+                    <TextBox x:Name="SourcePathBox" Grid.Row="1" Grid.ColumnSpan="2"
+                             IsReadOnly="True" PlaceholderText="尚未选择原始文件" />
+
+                    <TextBlock Grid.Row="2" Text="分片输出目录" VerticalAlignment="Center" />
+                    <Button x:Name="OutputBrowseButton" Grid.Row="2" Grid.Column="1"
+                            Content="选择目录…" Click="OnBrowseOutput" />
+                    <TextBox x:Name="OutputDirBox" Grid.Row="3" Grid.ColumnSpan="2"
+                             IsReadOnly="True" PlaceholderText="尚未选择输出目录" />
+                </Grid>
+
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="压缩参数" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+                        <Grid ColumnSpacing="16" RowSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="zstd 压缩级别" VerticalAlignment="Center" />
+                            <Slider x:Name="ZstdLevelSlider" Grid.Column="1"
+                                    Minimum="1" Maximum="22" StepFrequency="1" Value="15"
+                                    ValueChanged="OnZstdLevelChanged" />
+                            <TextBlock x:Name="ZstdLevelText" Grid.Column="2" Text="15"
+                                       VerticalAlignment="Center" MinWidth="28"
+                                       TextAlignment="Right" />
+
+                            <TextBlock Grid.Row="1" Text="分段大小" VerticalAlignment="Center" />
+                            <NumberBox x:Name="SegmentSizeBox" Grid.Row="1" Grid.Column="1"
+                                       Minimum="1" Maximum="1024" Value="64"
+                                       SpinButtonPlacementMode="Compact" MaxWidth="200"
+                                       HorizontalAlignment="Left"
+                                       ValueChanged="OnSegmentSizeChanged" />
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="MB"
+                                       VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="2" Text="纠错参数 K / M" VerticalAlignment="Center" />
+                            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <NumberBox x:Name="KBox" Minimum="1" Maximum="250" Value="8"
+                                           SpinButtonPlacementMode="Compact" Width="110"
+                                           Header="数据块 K"
+                                           ValueChanged="OnKChanged" />
+                                <NumberBox x:Name="MBox" Minimum="0" Maximum="32" Value="2"
+                                           SpinButtonPlacementMode="Compact" Width="110"
+                                           Header="校验块 M"
+                                           ValueChanged="OnMChanged" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="3" Text="单片大小上限" VerticalAlignment="Center" />
+                            <NumberBox x:Name="ShardTargetBox" Grid.Row="3" Grid.Column="1"
+                                       Minimum="1" Maximum="100" Value="90"
+                                       SpinButtonPlacementMode="Compact" MaxWidth="200"
+                                       HorizontalAlignment="Left"
+                                       ValueChanged="OnShardTargetChanged" />
+                            <TextBlock Grid.Row="3" Grid.Column="2" Text="MB"
+                                       VerticalAlignment="Center" />
+
+                            <TextBlock Grid.Row="4" Text="伪装扩展名" VerticalAlignment="Center" />
+                            <ComboBox x:Name="ExtensionCombo" Grid.Row="4" Grid.Column="1"
+                                      MinWidth="140" HorizontalAlignment="Left"
+                                      SelectionChanged="OnExtensionChanged">
+                                <ComboBoxItem Content=".zip" />
+                                <ComboBoxItem Content=".jpg" />
+                                <ComboBoxItem Content=".mp3" />
+                                <ComboBoxItem Content=".bin" />
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="体积预估" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock x:Name="EstimateText" Text="选择原始文件后显示预估"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button x:Name="StartButton" Content="开始压缩"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Click="OnStartCompress" />
+                    <Button x:Name="CancelButton" Content="取消" IsEnabled="False"
+                            Click="OnCancelCompress" />
+                    <Button x:Name="OpenOutputButton" Content="打开输出目录"
+                            IsEnabled="False" Click="OnOpenOutput" />
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="StageText" Text="就绪" />
+                    <ProgressBar x:Name="ProgressBarControl" Minimum="0" Maximum="1"
+                                 Value="0" />
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

@@ -1,0 +1,3 @@
+add_executable(arkpack_tool main.cpp)
+target_link_libraries(arkpack_tool PRIVATE arkpack_core)
+arkpack_apply_common_options(arkpack_tool)

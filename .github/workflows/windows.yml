@@ -1,0 +1,50 @@
+name: windows-build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure core (CMake, VS 2022)
+        run: cmake --preset windows-x64
+
+      - name: Build core, CLI, SFX and tests (Release)
+        run: cmake --build build/windows-x64 --config Release --parallel
+
+      - name: Run core tests
+        run: ctest --test-dir build/windows-x64 -C Release --output-on-failure
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build WinUI GUI (restores NuGet packages)
+        run: msbuild gui/ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "build/gui/x64/Release/*" dist/ -Recurse -Force
+          Copy-Item "build/windows-x64/sfx/Release/arkpack_sfx.exe" dist/ -Force
+          Copy-Item "build/windows-x64/sfx/Release/arkpack_make_sfx.exe" dist/ -Force
+          if (Test-Path "build/windows-x64/cli/Release/arkpack_tool.exe") {
+            Copy-Item "build/windows-x64/cli/Release/arkpack_tool.exe" dist/ -Force
+          }
+          Get-ChildItem dist | Select-Object Name, Length
+
+      - name: Upload Windows x64 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: arkpack-windows-x64
+          path: dist/
+          if-no-files-found: error
