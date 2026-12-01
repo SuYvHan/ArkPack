@@ -12,8 +12,18 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # actions/checkout initializes a SHA-1 repository and fetches by commit
+      # SHA, which fails on SHA-256 repositories ("couldn't find remote ref").
+      # A plain clone negotiates the server's object format, so use it instead.
+      - name: Checkout (SHA-256 aware)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth 1 origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
 
       - name: Configure core (CMake, VS 2022)
         run: cmake --preset windows-x64
