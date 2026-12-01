@@ -40,7 +40,16 @@ jobs:
         run: cmake --preset windows-x64
 
       - name: Build core, CLI, SFX and tests (Release)
-        run: cmake --build build/windows-x64 --config Release --parallel
+        shell: pwsh
+        run: |
+          cmake --build build/windows-x64 --config Release --parallel 2>&1 | Tee-Object -FilePath build-core.log
+          if ($LASTEXITCODE -ne 0) {
+            "### Core build failed" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            '```text' | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            Get-Content build-core.log -Tail 200 | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            exit 1
+          }
 
       - name: Run core tests
         run: ctest --test-dir build/windows-x64 -C Release --output-on-failure
@@ -49,7 +58,16 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Build WinUI GUI (restores NuGet packages)
-        run: msbuild gui/ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal
+        shell: pwsh
+        run: |
+          msbuild gui/ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal 2>&1 | Tee-Object -FilePath build-gui.log
+          if ($LASTEXITCODE -ne 0) {
+            "### GUI build failed" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            '```text' | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            Get-Content build-gui.log -Tail 200 | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            exit 1
+          }
 
       - name: Collect artifacts
         shell: pwsh
