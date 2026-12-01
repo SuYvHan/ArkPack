@@ -42,12 +42,12 @@ jobs:
       - name: Build core, CLI, SFX and tests (Release)
         shell: pwsh
         run: |
-          $out = & cmake --build build/windows-x64 --config Release --parallel 2>&1
+          cmd /c "cmake --build build/windows-x64 --config Release --parallel > build-core.log 2>&1"
           $code = $LASTEXITCODE
-          $out | Tee-Object -FilePath build-core.log
+          Get-Content build-core.log
           if ($code -ne 0) {
-            $out | Select-String -Pattern "error C|fatal error|LNK[0-9]+|MSB[0-9]+|CMake Error" |
-              Select-Object -First 8 | ForEach-Object { "::error::$($_.Line.Trim())" }
+            Select-String -Path build-core.log -Pattern "error C|fatal error|LNK[0-9]+|MSB[0-9]+|CMake Error" |
+              Select-Object -First 8 | ForEach-Object { Write-Host ("::error::" + $_.Line.Trim()) }
             "### Core build failed" | Out-File -Append $env:GITHUB_STEP_SUMMARY
             '```text' | Out-File -Append $env:GITHUB_STEP_SUMMARY
             Get-Content build-core.log -Tail 200 | Out-File -Append $env:GITHUB_STEP_SUMMARY
@@ -64,12 +64,12 @@ jobs:
       - name: Build WinUI GUI (restores NuGet packages)
         shell: pwsh
         run: |
-          $out = & msbuild gui/ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal 2>&1
+          cmd /c "msbuild gui\ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal > build-gui.log 2>&1"
           $code = $LASTEXITCODE
-          $out | Tee-Object -FilePath build-gui.log
+          Get-Content build-gui.log
           if ($code -ne 0) {
-            $out | Select-String -Pattern "error C|fatal error|LNK[0-9]+|MSB[0-9]+|error MSB" |
-              Select-Object -First 8 | ForEach-Object { "::error::$($_.Line.Trim())" }
+            Select-String -Path build-gui.log -Pattern "error C|fatal error|LNK[0-9]+|MSB[0-9]+|error APPX" |
+              Select-Object -First 8 | ForEach-Object { Write-Host ("::error::" + $_.Line.Trim()) }
             "### GUI build failed" | Out-File -Append $env:GITHUB_STEP_SUMMARY
             '```text' | Out-File -Append $env:GITHUB_STEP_SUMMARY
             Get-Content build-gui.log -Tail 200 | Out-File -Append $env:GITHUB_STEP_SUMMARY
