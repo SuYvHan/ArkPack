@@ -96,14 +96,18 @@ jobs:
             exit "$code"
           fi
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
-
       - name: Build WinUI GUI (restores NuGet packages)
         shell: bash
         run: |
           set +e
-          msbuild gui/ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal > build-gui.log 2>&1
+          vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+          msbuild="$("$vswhere" -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | head -n 1)"
+          if [ -z "$msbuild" ]; then
+            echo "::error::MSBuild was not found via vswhere"
+            exit 1
+          fi
+          msbuild="$(cygpath -u "$msbuild")"
+          "$msbuild" gui/ArkPack.sln -restore -p:Configuration=Release -p:Platform=x64 -m -v:minimal > build-gui.log 2>&1
           code=$?
           cat build-gui.log
           if [ "$code" -ne 0 ]; then
