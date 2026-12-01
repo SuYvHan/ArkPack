@@ -37,7 +37,24 @@ jobs:
           }
 
       - name: Configure core (CMake, VS 2022)
-        run: cmake --preset windows-x64
+        shell: bash
+        run: |
+          set +e
+          cmake --preset windows-x64 > configure.log 2>&1
+          code=$?
+          cat configure.log
+          if [ "$code" -ne 0 ]; then
+            grep -m 8 -E "CMake Error|error|Error" configure.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            {
+              echo "### Configure failed"
+              echo '```text'
+              tail -n 200 configure.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$code"
+          fi
 
       - name: Build core, CLI, SFX and tests (Release)
         shell: bash
