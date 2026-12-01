@@ -85,7 +85,7 @@ function(arkpack_provide_jerasure)
   if(MSVC)
     # gf-complete and jerasure call the POSIX bzero(); supply it ourselves.
     target_sources(arkpack_gf_complete PRIVATE
-      "${CMAKE_CURRENT_LIST_DIR}/msvc_bzero.c")
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/msvc_bzero.c")
     target_compile_definitions(arkpack_gf_complete PRIVATE
       _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE)
     target_compile_definitions(arkpack_jerasure PRIVATE
