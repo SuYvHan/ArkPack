@@ -114,6 +114,9 @@ jobs:
             grep -m 8 -E "error C|fatal error|LNK[0-9]+|MSB[0-9]+|error APPX" build-gui.log | while IFS= read -r line; do
               echo "::error::$line"
             done
+            tail -n 12 build-gui.log | tr -d '\r' | while IFS= read -r line; do
+              echo "::error::$line"
+            done
             {
               echo "### GUI build failed"
               echo '```text'
